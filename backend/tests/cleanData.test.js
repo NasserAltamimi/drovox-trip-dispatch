@@ -38,10 +38,25 @@ test('every known problem is recorded', () => {
 
 test.each([
   ['bad date', { start_time: 'tomorrow' }],
+  ['time written as a number', { start_time: 1797000000000 }],
+  ['missing id', { id: undefined }],
   ['zero passengers', { passengers: 0 }],
+  ['2.5 passengers', { passengers: 2.5 }],
   ['unknown status', { status: 'flying' }]
 ])('rejects a bad record: %s', (_name, changes) => {
   const result = cleanOne(changes);
   expect(result.trips).toHaveLength(0);
   expect(result.issues[0].action).toBe('rejected');
+});
+
+test('an empty record is rejected and does not crash the import', () => {
+  const result = cleanTrips([null, goodTrip], drivers, NOW);
+  expect(result.trips).toHaveLength(1);
+  expect(result.issues[0].action).toBe('rejected');
+});
+
+test.each([-5, '12', undefined])('a distance of %p is kept as unknown, with a warning', (distance_km) => {
+  const result = cleanOne({ distance_km });
+  expect(result.trips[0].distance_km).toBeNull();
+  expect(result.trips[0].warnings).toHaveLength(1);
 });

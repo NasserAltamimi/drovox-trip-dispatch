@@ -5,6 +5,7 @@ const { getIneligibleReason } = require('./eligibility');
 const isValid = (trip) =>
   !Number.isNaN(trip.start_time.getTime()) &&
   trip.duration_min > 0 &&
+  Number.isInteger(trip.passengers) &&
   trip.passengers >= 1 &&
   STATUSES.includes(trip.status);
 
@@ -16,7 +17,14 @@ const cleanTrips = (rawTrips, drivers, now) => {
   const issues = [];
 
   for (const raw of rawTrips) {
-    const log = (problem, action) => issues.push({ record_id: raw.id, problem, action, raw });
+    const log = (problem, action) =>
+      issues.push({ record_id: String(raw?.id ?? 'unknown'), problem, action, raw: raw ?? 'empty record' });
+
+    // A record we cannot even read: reject it before touching its fields.
+    if (typeof raw?.id !== 'string' || typeof raw.start_time !== 'string') {
+      log('missing id or start time', 'rejected');
+      continue;
+    }
 
     // Same id twice: we cannot know which time is right, so keep the first and warn.
     const firstCopy = trips.find((t) => t._id === raw.id);
@@ -31,7 +39,9 @@ const cleanTrips = (rawTrips, drivers, now) => {
       ...fields,
       _id: id,
       start_time: new Date(raw.start_time), // also converts +03:00 to UTC
-      passengers: Number(raw.passengers), // also converts "3" to 3
+      passengers: typeof raw.passengers === 'boolean' ? NaN : Number(raw.passengers), // also converts "3" to 3
+      // A distance we cannot trust (missing, text, negative) becomes null: unknown.
+      distance_km: typeof raw.distance_km === 'number' && raw.distance_km >= 0 ? raw.distance_km : null,
       warnings: []
     };
 
@@ -46,7 +56,7 @@ const cleanTrips = (rawTrips, drivers, now) => {
       trip.warnings.push(problem);
     };
     if (!trip.dropoff) warn('Dropoff is missing');
-    if (trip.distance_km === null) warn('Distance is missing, so there is no price');
+    if (trip.distance_km === null) warn('Distance is missing or invalid, so there is no price');
     if (trip.status === 'scheduled' && trip.start_time < now) warn('Start time has passed');
     if (drivers.every((d) => d.vehicle.seats < trip.passengers)) warn('No vehicle is big enough');
 
