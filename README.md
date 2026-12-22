@@ -123,6 +123,9 @@ Every problem is printed by the import and saved in the `importissues` collectio
 
 T-1011 is not a problem, but it ends after midnight (23:30 to 00:30). It counts as today because it starts today.
 
+I assume `passenger_name` is the person who booked, so one name with 2 passengers (T-1004, for example) is not
+a problem.
+
 Problems that are not in these files but would be handled the same way:
 
 - A record that cannot be read (empty, no id, no start time), or with an invalid date, duration, passengers
