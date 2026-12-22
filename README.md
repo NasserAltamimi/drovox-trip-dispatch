@@ -97,7 +97,7 @@ Every error has the same shape: `{ "error": "message" }`
 
 **1. MongoDB instead of SQLite.** SQLite is simpler to set up and has strong transactions. I chose
 MongoDB with Mongoose because it is what I studied with Express and React in my web course. The cost is
-that transactions need a replica set, so `npm run db` starts one locally.
+that MongoDB needs an extra setup step for transactions, and `npm run db` does it.
 
 **2. One file for the eligibility rules.** `eligibility.js` is used by the assign endpoint, by the drivers
 list and by the import. The alternative was to write the checks in each place, but then they could
