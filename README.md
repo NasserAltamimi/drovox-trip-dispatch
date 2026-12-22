@@ -159,8 +159,6 @@ exactly one to succeed each time. Without the write to the driver, that test fai
   page react to the kind of error without reading the text.
 - The import problems are only visible in the terminal and in the database, not in the API.
 - The import expects a correct `drivers.json`. If a driver is invalid, the whole import stops and the old data stays.
-- The page has no automated tests.
-- `npm audit` reports moderate issues in Jest's packages. They are only used for testing.
 
 ## Where I used AI
 
