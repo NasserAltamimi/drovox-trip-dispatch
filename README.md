@@ -149,6 +149,8 @@ exactly one to succeed each time. Without the write to the driver, that test fai
 - The page does not refresh by itself when another dispatcher changes something. It reloads after every action.
 - `GET /trips?status=xyz` with an unknown status returns an empty list. A 400 error would be clearer.
 - The driver in the responses includes `assign_count`, which is only an internal lock.
+- Errors have a message but no fixed code. A code such as `DRIVER_CONFLICT` next to the message would let the
+  page react to the kind of error without reading the text.
 - The import problems are only visible in the terminal and in the database, not in the API.
 - The import expects a correct `drivers.json`. If a driver is invalid, the whole import stops and the old data stays.
 - The page has no automated tests.
