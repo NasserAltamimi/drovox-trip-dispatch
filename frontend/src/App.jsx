@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { changeTrip, getSummary, getTrips } from './api';
 import TripRow from './components/TripRow';
 
+const MIN_SEARCH_LENGTH = 3; // shorter searches are not sent, so the API is not called on every letter
 const STATUSES = ['scheduled', 'assigned', 'in_progress', 'completed', 'cancelled'];
 
 function App() {
@@ -11,9 +12,11 @@ function App() {
   const [search, setSearch] = useState('');
   const [error, setError] = useState('');
 
+  const activeSearch = search.trim().length >= MIN_SEARCH_LENGTH ? search.trim() : '';
+
   const load = async () => {
     try {
-      const [newTrips, newSummary] = await Promise.all([getTrips(status, search), getSummary()]);
+      const [newTrips, newSummary] = await Promise.all([getTrips(status, activeSearch), getSummary()]);
       setTrips(newTrips);
       setSummary(newSummary);
     } catch (err) {
@@ -24,7 +27,7 @@ function App() {
   // Load at the start, and again when the filter or the search changes.
   useEffect(() => {
     load();
-  }, [status, search]);
+  }, [status, activeSearch]);
 
   const handleAction = async (tripId, action, body) => {
     setError('');
@@ -63,7 +66,11 @@ function App() {
       </label>{' '}
       <label>
         Passenger{' '}
-        <input value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={`at least ${MIN_SEARCH_LENGTH} letters`}
+        />
       </label>
 
       <table>
