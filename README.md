@@ -157,6 +157,8 @@ exactly one to succeed each time. Without the write to the driver, that test fai
 - The driver in the responses includes `assign_count`, which is only an internal lock.
 - Errors have a message but no fixed code. A code such as `DRIVER_CONFLICT` next to the message would let the
   page react to the kind of error without reading the text.
+- The search runs in the server's memory, which is fine for one day's trips. With many trips I would move it
+  to a search engine such as Elasticsearch.
 - The import problems are only visible in the terminal and in the database, not in the API.
 - The import expects a correct `drivers.json`. If a driver is invalid, the whole import stops and the old data stays.
 
