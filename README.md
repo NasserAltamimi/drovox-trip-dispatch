@@ -190,4 +190,4 @@ Apart from these, the code is the AI's output without changes from me.
 
 ## Time
 
-TODO
+About 3.5 hours.
