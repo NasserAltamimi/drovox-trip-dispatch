@@ -142,6 +142,9 @@ Checking for a conflict and then saving is not enough: two requests can both che
    transactions at once, so one of them fails and is run again automatically.
 4. When it runs again it sees the trip that was just assigned, finds the conflict, and returns 409.
 
+In a SQL database I would lock the driver's row with `SELECT ... FOR UPDATE` (`lockForUpdate()` in Laravel).
+MongoDB has no such lock, so writing to the driver's document inside the transaction does the same job.
+
 The transaction alone is not enough, because the two requests change two different trips. The write to the driver
 is what makes them collide. A test sends both requests at the same time, 20 times, and expects
 exactly one to succeed each time. Without the write to the driver, that test fails.
