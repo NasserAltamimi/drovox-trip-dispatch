@@ -7,7 +7,8 @@ const driverSchema = new mongoose.Schema({
     type: { type: String, required: true },
     seats: { type: Number, required: true, min: 1 }
   },
-  active: { type: Boolean, required: true }
+  active: { type: Boolean, required: true },
+  assign_count: { type: Number, default: 0 } // used as a lock, see actionCtrl.js
 });
 
 module.exports = mongoose.model('Driver', driverSchema);
