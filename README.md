@@ -123,7 +123,11 @@ Every problem is printed by the import and saved in the `importissues` collectio
 
 T-1011 is not a problem, but it ends after midnight (23:30 to 00:30). It counts as today because it starts today.
 
-A trip with an invalid date, duration, passengers or status is rejected and recorded.
+Problems that are not in these files but would be handled the same way:
+
+- A record that cannot be read (empty, no id, no start time), or with an invalid date, duration, passengers
+  or status, is rejected and recorded. The import continues.
+- A distance that is missing, negative or not a number is treated as unknown: the trip is imported with no price.
 
 ## Preventing double assignment
 
@@ -143,6 +147,8 @@ exactly one to succeed each time. Without the write to the driver, that test fai
 
 - There is no way to edit a trip, so the dispatcher cannot fix the time of T-1006 or add the distance of T-1008.
 - The page does not refresh by itself when another dispatcher changes something. It reloads after every action.
+- `GET /trips?status=xyz` with an unknown status returns an empty list. A 400 error would be clearer.
+- The driver in the responses includes `assign_count`, which is only an internal lock.
 - The import problems are only visible in the terminal and in the database, not in the API.
 - The import expects a correct `drivers.json`. If a driver is invalid, the whole import stops and the old data stays.
 - The page has no automated tests.
@@ -158,10 +164,21 @@ What I changed or asked it to change:
   because I studied them.
 - Its first version of `cleanData.js` was 145 lines and checked for problems that are not in the data files.
   I asked it to shorten it, and it became about half that size.
+- I walked through `price.js`, `eligibility.js`, `status.js`, `errorHandler.js` and the trips list with it,
+  one file at a time, asking about the lines I did not understand. The rest I am still studying.
 - I asked it to give the fixed numbers names and explain them (such as `60 * 1000` in `eligibility.js`), and to
   add a comment on why only the duration is converted to milliseconds.
 
-The rest is its output without changes from me.
+Then I asked a second model (Claude Fable) to review the project. It gave five notes, and I decided on each:
+
+- **Applied:** the import crashed on a record it could not read. The task says the import must not crash.
+- **Applied:** bad values passed without a warning (negative distance, 2.5 passengers, a trip with no id).
+  This came from my request to shorten the file, so a few checks were added back.
+- **Changed:** it noted that the search calls the API on every letter. My decision was to start searching
+  at 3 letters, to reduce the requests.
+- **Not done:** the unknown status filter and the `assign_count` field. Both are listed above.
+
+Apart from these, the code is the AI's output without changes from me.
 
 ## Time
 
