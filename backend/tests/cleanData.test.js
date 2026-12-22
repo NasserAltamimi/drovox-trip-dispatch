@@ -12,7 +12,7 @@ const cleanOne = (changes) => cleanTrips([{ ...goodTrip, ...changes }], drivers,
 test('14 records become 13 trips because T-1006 is duplicated', () => {
   expect(trips).toHaveLength(13);
   expect(trip('T-1006').start_time.toISOString()).toBe('2026-12-15T08:30:00.000Z');
-  expect(trip('T-1006').warnings).toHaveLength(1);
+  expect(trip('T-1006').warnings).toEqual(['Another copy in the file starts at 12:30. Confirm the time.']);
 });
 
 test('a trip assigned to an inactive driver goes back to scheduled', () => {

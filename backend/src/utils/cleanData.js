@@ -8,6 +8,9 @@ const isValid = (trip) =>
   trip.passengers >= 1 &&
   STATUSES.includes(trip.status);
 
+const riyadhTime = (time) =>
+  new Date(time).toLocaleTimeString('en-GB', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit' });
+
 const cleanTrips = (rawTrips, drivers, now) => {
   const trips = [];
   const issues = [];
@@ -19,7 +22,7 @@ const cleanTrips = (rawTrips, drivers, now) => {
     const firstCopy = trips.find((t) => t._id === raw.id);
     if (firstCopy) {
       log('duplicate trip id', 'rejected, kept the first copy');
-      firstCopy.warnings.push(`Duplicate in the file with start time ${raw.start_time}. Confirm the time.`);
+      firstCopy.warnings.push(`Another copy in the file starts at ${riyadhTime(raw.start_time)}. Confirm the time.`);
       continue;
     }
 
