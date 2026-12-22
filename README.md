@@ -180,8 +180,8 @@ Then I asked a second model (Claude Fable) to review the project. It gave five n
 - **Applied:** the import crashed on a record it could not read. The task says the import must not crash.
 - **Applied:** bad values passed without a warning (negative distance, 2.5 passengers, a trip with no id).
   This came from my request to shorten the file, so a few checks were added back.
-- **Changed:** it noted that the search calls the API on every letter. My decision was to start searching
-  at 3 letters, to reduce the requests.
+- **My own solution:** it noted that the search calls the API on every letter, and suggested leaving it.
+  I did not agree. Starting the search at 3 letters was my idea, to reduce the requests.
 - **Not done:** the unknown status filter and the `assign_count` field. Both are listed above.
 
 Apart from these, the code is the AI's output without changes from me.
